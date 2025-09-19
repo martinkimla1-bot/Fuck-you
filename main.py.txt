@@ -1,0 +1,255 @@
+import discord
+from discord.ext import tasks, commands
+import random
+import datetime
+import asyncio
+import os
+
+TOKEN = os.environ["TOKEN"]  # Railway načte token z nastavení
+CHANNEL_ID = 1418674703265960098  # sem vlož ID kanálu, kam má psát
+
+intents = discord.Intents.default()
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+tasks_list = [
+    "Do 10 clicks",
+    "Write 5 messages in chat",
+    "Send an emoji reaction",
+    "Say hello to the server",
+    "Give someone a compliment",
+    "Share a funny GIF",
+    "Invite a friend to join",
+    "Type your favorite word",
+    "Post a random fact",
+    "React to the last message",
+
+    "Send a sticker",
+    "Post a cute emoji",
+    "Ask someone a question",
+    "Tell a joke",
+    "Write in ALL CAPS once",
+    "Say good morning",
+    "Say good night",
+    "Use at least 3 emojis",
+    "Mention someone randomly",
+    "Count to 5 in chat",
+
+    "Share a song link",
+    "Write a fun fact",
+    "Send a motivational quote",
+    "Post a picture of food",
+    "Guess the time right now",
+    "Send a random number",
+    "Make a rhyme",
+    "Write something backwards",
+    "Say 'I'm awesome!'",
+    "Write a tongue twister",
+
+    "Post a meme",
+    "Send 3 thumbs up 👍",
+    "Type 'LOL' 3 times",
+    "Shout out a friend",
+    "Ask how someone is",
+    "Say 'I love cookies'",
+    "Post a heart ❤️",
+    "Spell your name slowly",
+    "Say 'hi' in another language",
+    "Send a clapping emoji 👏",
+
+    "Write the word 'banana'",
+    "Say something random",
+    "Use only emojis in one message",
+    "Say 'yes' three times",
+    "Type 'GG' in chat",
+    "Say 'no' politely",
+    "Write your favorite number",
+    "Make a prediction",
+    "Say 'thanks bot!'",
+    "Use an animal emoji",
+
+    "Say 'I'm ready!'",
+    "Write a color name",
+    "Send a flower emoji 🌸",
+    "Count down from 5",
+    "Post a silly word",
+    "Say 'good job!'",
+    "Send 2 stars ✨✨",
+    "Post a fruit emoji 🍎",
+    "Say 'let's go!'",
+    "Write the alphabet A-Z",
+
+    "Say something positive",
+    "Send a fire emoji 🔥",
+    "Type your favorite food",
+    "Say 'ok' 5 times",
+    "Write a short poem",
+    "Spell 'click' backwards",
+    "Post a random emoji",
+    "Send a smiley 🙂",
+    "Type 'brb'",
+    "Say 'I'm happy!'",
+
+    "Type a random color",
+    "Send a thumbs down 👎",
+    "Say 'Discord is fun!'",
+    "Type 'quest complete'",
+    "Say 'hello world!'",
+    "Write your favorite drink",
+    "Send a rainbow emoji 🌈",
+    "Type 'Done!'",
+    "Say 'see you later!'",
+    "Write your birth month",
+
+    "Type the word 'yes'",
+    "Say 'challenge accepted'",
+    "Post a funny face 😜",
+    "Say 'howdy!'",
+    "Write your lucky number",
+    "Send a high-five 🙌",
+    "Type 'sup?'",
+    "Say 'I'm here!'",
+    "Post 3 random letters",
+    "Send a music note 🎵",
+
+    "Write 'done' backwards",
+    "Say 'cheers!'",
+    "Send a sun emoji ☀️",
+    "Say 'yo!'",
+    "Write the first 5 numbers",
+    "Send 2 random emojis",
+    "Say 'thanks!'",
+    "Write 'bye!'",
+    "Say 'I'm the best!'",
+    "Send a rocket 🚀",
+
+    "Write your favorite game",
+    "Say 'ping pong'",
+    "Send a star ⭐",
+    "Say 'hi bot!'",
+    "Type 'quest time'",
+    "Post a tree 🌳",
+    "Say 'challenge done'",
+    "Send a gift emoji 🎁",
+    "Say 'winner!'",
+    "Type 'nice job'",
+
+    "Say 'click click'",
+    "Write 'ok' backwards",
+    "Post a light bulb 💡",
+    "Say 'quest complete!'",
+    "Type a random emoji",
+    "Say 'I'm cool'",
+    "Send a crown 👑",
+    "Write your favorite animal",
+    "Say 'yep!'",
+    "Post a snowflake ❄️",
+
+    "Say 'all good!'",
+    "Send a cookie 🍪",
+    "Say 'let’s win!'",
+    "Type 'level up'",
+    "Say 'fast clicker!'",
+    "Send 2 fire emojis 🔥🔥",
+    "Write 'ready set go'",
+    "Say 'game time!'",
+    "Send a pizza 🍕",
+    "Say 'click master'",
+
+    "Write your favorite sport",
+    "Say 'done boss!'",
+    "Send a thumbs up 👍",
+    "Say 'mission complete!'",
+    "Post a smile 😊",
+    "Say 'quest clear!'",
+    "Send a starry sky 🌌",
+    "Type 'hahaha'",
+    "Say 'good vibes only'",
+    "Post a trophy 🏆",
+
+    "Say 'challenge clear'",
+    "Send a check mark ✅",
+    "Say 'victory!'",
+    "Type 'awesome!'",
+    "Send a party emoji 🎉",
+    "Say 'bot is cool'",
+    "Type 'click done'",
+    "Send a medal 🥇",
+    "Say 'easy win!'",
+    "Post a globe 🌍",
+
+    "Say 'yes sir!'",
+    "Send a crown 👑",
+    "Say 'level complete!'",
+    "Type 'next quest'",
+    "Send a sparkle ✨",
+    "Say 'good luck!'",
+    "Send a moon 🌙",
+    "Say 'task done!'",
+    "Post a robot 🤖",
+    "Type 'final click'",
+
+    "Say 'quest time!'",
+    "Send 3 hearts ❤️❤️❤️",
+    "Say 'I like this'",
+    "Post a dragon 🐉",
+    "Say 'done and dusted'",
+    "Send 2 stars 🌟🌟",
+    "Say 'victory royale!'",
+    "Write 'finished!'",
+    "Post a hammer 🔨",
+    "Say 'challenge win'",
+
+    "Type 'YES!' in caps",
+    "Send 3 claps 👏👏👏",
+    "Say 'I love this quest'",
+    "Post a rainbow 🌈",
+    "Say 'all clear!'",
+    "Send a gift box 🎁",
+    "Say 'next one!'",
+    "Post a clock 🕒",
+    "Say 'time’s up!'",
+    "Type 'woohoo!'",
+
+    "Say 'amazing!'",
+    "Send a flower 🌹",
+    "Say 'cheer up!'",
+    "Post a book 📖",
+    "Say 'done today!'",
+    "Send 2 thumbs up 👍👍",
+    "Say 'I'm ready for more'",
+    "Post a fire 🔥",
+    "Say 'daily complete!'",
+    "Type 'finish line'",
+
+    "Say 'task clear!'",
+    "Send a balloon 🎈",
+    "Say 'let’s celebrate!'",
+    "Post a gem 💎",
+    "Say 'quest win!'",
+    "Send a sword ⚔️",
+    "Say 'daily done!'",
+    "Type 'EZ win'",
+    "Send a crown 👑",
+    "Say '100% done!'"
+]
+
+
+TARGET_HOUR = 14   # hodina (v UTC!)
+TARGET_MINUTE = 30  # minuta
+
+@bot.event
+async def on_ready():
+    print(f"Přihlášen jako {bot.user}")
+    send_daily_task.start()
+
+@tasks.loop(minutes=1)
+async def send_daily_task():
+    now = datetime.datetime.utcnow()  # používáme UTC
+    if now.hour == TARGET_HOUR and now.minute == TARGET_MINUTE:
+        channel = bot.get_channel(CHANNEL_ID)
+        if channel:
+            task = random.choice(tasks_list)
+            await channel.send(f"**Daily quest:** {task}")
+        await asyncio.sleep(61)
+
+bot.run(TOKEN)
